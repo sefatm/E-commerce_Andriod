@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/cream">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/sellerToolbar" android:layout_width="match_parent" android:layout_height="64dp" android:background="@color/green_900" app:title="Seller Center" app:titleTextColor="@color/white" app:navigationIcon="@android:drawable/ic_media_previous" />
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/white" android:scrollbars="none">
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/sellerTabs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" app:singleSelection="true" app:selectionRequired="true">
+            <com.google.android.material.button.MaterialButton android:id="@+id/tabDashboard" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:text="Dashboard" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/tabProducts" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:text="Products" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/tabAdd" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:text="Add Product" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/tabOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:text="Orders" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/tabFinance" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton" android:text="Finance" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </HorizontalScrollView>
+    <FrameLayout android:id="@+id/sellerContent" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>

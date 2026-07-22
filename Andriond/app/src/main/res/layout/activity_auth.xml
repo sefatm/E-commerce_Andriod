@@ -1,0 +1,8 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/cream">
+    <LinearLayout android:id="@+id/authRoot" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:padding="24dp">
+        <ImageView android:layout_width="90dp" android:layout_height="90dp" android:layout_marginTop="38dp" android:src="@drawable/rural_mart_logo" />
+        <TextView android:id="@+id/authTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Welcome Back" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:id="@+id/authSubtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="22dp" android:text="Sign in to continue shopping" android:textColor="@color/text_secondary" android:textSize="14sp" />
+        <LinearLayout android:id="@+id/formContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

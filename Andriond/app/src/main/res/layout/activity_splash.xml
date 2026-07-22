@@ -1,0 +1,7 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_splash">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="32dp">
+        <ImageView android:layout_width="120dp" android:layout_height="120dp" android:src="@drawable/rural_mart_logo" android:background="@android:color/white" android:padding="10dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="Rural Mart" android:textColor="@android:color/white" android:textSize="34sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="From Rural Roots, For Better Life" android:textColor="#D7F3E0" android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,12 @@
+<resources>
+    <color name="green_900">#064E2B</color>
+    <color name="green_800">#0B6738</color>
+    <color name="green_700">#118447</color>
+    <color name="green_100">#E8F6ED</color>
+    <color name="orange_600">#D97706</color>
+    <color name="cream">#F8FBF8</color>
+    <color name="text_primary">#153223</color>
+    <color name="text_secondary">#64756A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="danger">#D93025</color>
+</resources>
