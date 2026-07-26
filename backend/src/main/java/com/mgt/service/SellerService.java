@@ -19,6 +19,9 @@ public class SellerService {
     @Autowired
     private UsersDAO usersDAO;
 
+    @Autowired
+    private NotificationService notificationService;
+
     public Seller apply(Seller seller) {
         seller.setId(0);
         seller.setStatus("PENDING");
@@ -34,6 +37,15 @@ public class SellerService {
         }
 
         sellerDAO.save(seller);
+        notificationService.admin(
+                "New seller application",
+                safe(seller.getShopName(), seller.getName(), "Seller") + " submitted a seller application.",
+                "SELLER_APPLICATION",
+                "warn",
+                "/admin/sellers/approvals",
+                "SELLER",
+                seller.getId()
+        );
         return seller;
     }
 
@@ -72,6 +84,18 @@ public class SellerService {
             }
         }
         sellerDAO.update(seller);
+        notificationService.seller(
+                seller.getId(),
+                seller.getUser() != null && seller.getUser().getId() > 0 ? seller.getUser().getId() : null,
+                seller.getEmail(),
+                "Seller application approved",
+                "Your seller account has been approved.",
+                "SELLER_APPROVED",
+                "success",
+                "/seller/dashboard",
+                "SELLER",
+                seller.getId()
+        );
         return true;
     }
 
@@ -84,6 +108,17 @@ public class SellerService {
                 ? "Application information could not be verified."
                 : reason.trim());
         sellerDAO.update(seller);
+        notificationService.customer(
+                seller.getUser() != null && seller.getUser().getId() > 0 ? seller.getUser().getId() : null,
+                seller.getEmail(),
+                "Seller application rejected",
+                seller.getRejectionReason(),
+                "SELLER_REJECTED",
+                "warn",
+                "/seller/apply",
+                "SELLER",
+                seller.getId()
+        );
         return true;
     }
 
@@ -129,6 +164,12 @@ public class SellerService {
 
         sellerDAO.update(seller);
         return true;
+    }
+
+    private String safe(String first, String second, String fallback) {
+        if (first != null && !first.trim().isEmpty()) return first.trim();
+        if (second != null && !second.trim().isEmpty()) return second.trim();
+        return fallback;
     }
 
 }

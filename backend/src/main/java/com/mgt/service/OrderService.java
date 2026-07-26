@@ -29,6 +29,9 @@ public class OrderService {
     @Autowired
     EmailNotificationService emailService;
 
+    @Autowired
+    NotificationService notificationService;
+
     // ================= CREATE ORDER =================
     public Order create(Order order) {
 
@@ -61,6 +64,31 @@ public class OrderService {
         orderDAO.save(order);
 
         generateCommissions(order);
+
+        notificationService.admin(
+                "New order placed",
+                "Order " + order.getOrderCode() + " from " + safe(order.getCustomerName()) +
+                        " for " + money(order.getTotalAmount()),
+                "ORDER_CREATED",
+                "warn",
+                "/admin/orders/list",
+                "ORDER",
+                order.getId()
+        );
+        notifyOrderSellers(order, "New order received",
+                "Order " + order.getOrderCode() + " includes your product.",
+                "ORDER_CREATED", "warn", "/seller/orders");
+        notificationService.customer(
+                null,
+                order.getCustomerEmail(),
+                "Order placed",
+                "Your order " + order.getOrderCode() + " has been placed.",
+                "ORDER_CREATED",
+                "success",
+                "/my-orders",
+                "ORDER",
+                order.getId()
+        );
 
         // EMAIL: order confirmation
         if (order.getCustomerEmail() != null) {
@@ -149,6 +177,30 @@ public class OrderService {
             if ("PAID".equalsIgnoreCase(order.getPaymentStatus())) commissionService.markOrderPayable(order);
             else commissionService.markOrderOnHold(order);
 
+            notificationService.admin(
+                    "Order delivered",
+                    "Order " + order.getOrderCode() + " has been delivered.",
+                    "ORDER_DELIVERED",
+                    "success",
+                    "/admin/orders/list",
+                    "ORDER",
+                    order.getId()
+            );
+            notifyOrderSellers(order, "Order delivered",
+                    "Order " + order.getOrderCode() + " has been delivered.",
+                    "ORDER_DELIVERED", "success", "/seller/orders");
+            notificationService.customer(
+                    null,
+                    order.getCustomerEmail(),
+                    "Order delivered",
+                    "Your order " + order.getOrderCode() + " has been delivered.",
+                    "ORDER_DELIVERED",
+                    "success",
+                    "/my-orders",
+                    "ORDER",
+                    order.getId()
+            );
+
             if (order.getCustomerEmail() != null) {
 
                 String name = order.getCustomerName() != null
@@ -167,6 +219,30 @@ public class OrderService {
 
         // ===== NORMAL UPDATE =====
         orderDAO.updateStatus(id, status);
+
+        notificationService.admin(
+                "Order status updated",
+                "Order " + order.getOrderCode() + " is now " + status + ".",
+                "ORDER_STATUS",
+                "info",
+                "/admin/orders/list",
+                "ORDER",
+                order.getId()
+        );
+        notifyOrderSellers(order, "Order status updated",
+                "Order " + order.getOrderCode() + " is now " + status + ".",
+                "ORDER_STATUS", "info", "/seller/orders");
+        notificationService.customer(
+                null,
+                order.getCustomerEmail(),
+                "Order status updated",
+                "Your order " + order.getOrderCode() + " is now " + status + ".",
+                "ORDER_STATUS",
+                "info",
+                "/my-orders",
+                "ORDER",
+                order.getId()
+        );
 
         // ===== SHIPPED EMAIL =====
         if ("SHIPPED".equals(status) && order.getCustomerEmail() != null) {
@@ -211,6 +287,15 @@ public class OrderService {
         order.setCodCollectedAt(LocalDateTime.now());
         order.setPaymentStatus("COD_COLLECTED");
         orderDAO.update(order);
+        notificationService.admin(
+                "COD collected",
+                "Cash collected for order " + order.getOrderCode() + ".",
+                "COD_COLLECTED",
+                "info",
+                "/admin/orders/payments",
+                "ORDER",
+                order.getId()
+        );
     }
 
     public void verifyCodPayment(long id) {
@@ -223,6 +308,15 @@ public class OrderService {
         order.setPaymentStatus("PAID");
         orderDAO.update(order);
         commissionService.markOrderPayable(order);
+        notificationService.admin(
+                "COD verified",
+                "COD payment verified for order " + order.getOrderCode() + ".",
+                "COD_VERIFIED",
+                "success",
+                "/admin/orders/payments",
+                "ORDER",
+                order.getId()
+        );
     }
 
     // ================= STOCK REDUCE =================
@@ -241,6 +335,42 @@ public class OrderService {
             product.setStock(Math.max(0, currentStock - quantity));
             addProductDAO.update(product);
         }
+    }
+
+    private void notifyOrderSellers(Order order, String title, String detail, String type, String level, String route) {
+        if (order.getItems() == null) return;
+        Set<Long> notified = new HashSet<>();
+        for (OrderItem item : order.getItems()) {
+            AddProduct product = addProductDAO.getById((int) item.getProductId());
+            if (product == null || product.getSeller() == null) continue;
+            Seller seller = product.getSeller();
+            Long sellerId = seller.getId();
+            if (sellerId == null || notified.contains(sellerId)) continue;
+            notified.add(sellerId);
+            Long userId = seller.getUser() != null && seller.getUser().getId() > 0
+                    ? seller.getUser().getId()
+                    : null;
+            notificationService.seller(
+                    sellerId,
+                    userId,
+                    seller.getEmail(),
+                    title,
+                    detail,
+                    type,
+                    level,
+                    route,
+                    "ORDER",
+                    order.getId()
+            );
+        }
+    }
+
+    private String safe(String value) {
+        return value == null || value.trim().isEmpty() ? "Customer" : value.trim();
+    }
+
+    private String money(Double value) {
+        return "BDT " + String.format("%.2f", value != null ? value : 0.0);
     }
 
     // ================= VALIDATION =================

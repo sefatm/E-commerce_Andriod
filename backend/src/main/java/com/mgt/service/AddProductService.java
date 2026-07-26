@@ -17,10 +17,22 @@ public class AddProductService {
 
 	@Autowired
 	OfferDAO offerDAO;
+
+	@Autowired
+	NotificationService notificationService;
 	
 	public void create(AddProduct product) {
 		product.setApprovalStatus(normalizeApprovalStatus(product.getApprovalStatus(), "PENDING"));
 		addProductDAO.save(product);
+		notificationService.admin(
+				"New product waiting approval",
+				safe(product.getName(), "A seller product") + " was submitted for approval.",
+				"PRODUCT_PENDING",
+				"warn",
+				"/admin/products/approvals",
+				"PRODUCT",
+				(long) product.getId()
+		);
 	}
 
 	public List<AddProduct> getall() {
@@ -45,6 +57,9 @@ public class AddProductService {
 		product.setApprovalStatus("APPROVED");
 		product.setRejectionReason(null);
 		addProductDAO.update(product);
+		notifySeller(product, "Product approved",
+				safe(product.getName(), "Your product") + " is now visible in the store.",
+				"PRODUCT_APPROVED", "success");
 		return true;
 	}
 
@@ -54,6 +69,9 @@ public class AddProductService {
 		product.setApprovalStatus("REJECTED");
 		product.setRejectionReason(reason);
 		addProductDAO.update(product);
+		notifySeller(product, "Product rejected",
+				safe(reason, safe(product.getName(), "Your product") + " needs correction."),
+				"PRODUCT_REJECTED", "warn");
 		return true;
 	}
 
@@ -97,6 +115,29 @@ public class AddProductService {
 			return normalized;
 		}
 		return fallback;
+	}
+
+	private void notifySeller(AddProduct product, String title, String detail, String type, String level) {
+		if (product == null || product.getSeller() == null) return;
+		Long userId = product.getSeller().getUser() != null && product.getSeller().getUser().getId() > 0
+				? product.getSeller().getUser().getId()
+				: null;
+		notificationService.seller(
+				product.getSeller().getId(),
+				userId,
+				product.getSeller().getEmail(),
+				title,
+				detail,
+				type,
+				level,
+				"/seller/products",
+				"PRODUCT",
+				(long) product.getId()
+		);
+	}
+
+	private String safe(String value, String fallback) {
+		return value == null || value.trim().isEmpty() ? fallback : value.trim();
 	}
 	
 }

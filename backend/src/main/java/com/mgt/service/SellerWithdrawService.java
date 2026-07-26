@@ -27,6 +27,9 @@ public class SellerWithdrawService {
     @Autowired
     private SellerWalletService walletService;
 
+    @Autowired
+    private NotificationService notificationService;
+
     public SellerWithdraw request(long sellerId, SellerWithdraw request) {
         Seller seller = sellerDAO.getById(sellerId);
         if (seller == null) throw new RuntimeException("Seller not found: " + sellerId);
@@ -44,6 +47,15 @@ public class SellerWithdrawService {
         request.setStatus("PENDING");
         request.setRequestDate(LocalDate.now());
         withdrawDAO.save(request);
+        notificationService.admin(
+                "New withdrawal request",
+                sellerName(seller) + " requested BDT " + String.format("%.2f", request.getAmount()) + ".",
+                "WITHDRAW_REQUEST",
+                "warn",
+                "/admin/sellers/withdrawals",
+                "WITHDRAW",
+                request.getId()
+        );
         return request;
     }
 
@@ -72,6 +84,9 @@ public class SellerWithdrawService {
         withdraw.setProcessedDate(LocalDate.now());
         withdrawDAO.update(withdraw);
         walletService.debitWithdrawal(withdraw);
+        notifySeller(withdraw, "Withdrawal paid",
+                "Your withdrawal request of BDT " + String.format("%.2f", withdraw.getAmount()) + " has been paid.",
+                "WITHDRAW_PAID", "success");
         return true;
     }
 
@@ -82,6 +97,11 @@ public class SellerWithdrawService {
         withdraw.setAdminNote(note);
         withdraw.setProcessedDate(LocalDate.now());
         withdrawDAO.update(withdraw);
+        notifySeller(withdraw, "Withdrawal rejected",
+                note == null || note.trim().isEmpty()
+                        ? "Your withdrawal request was rejected."
+                        : note.trim(),
+                "WITHDRAW_REJECTED", "warn");
         return true;
     }
 
@@ -93,5 +113,30 @@ public class SellerWithdrawService {
 
     private double toDouble(Object value) {
         return value instanceof Number ? ((Number) value).doubleValue() : 0.0;
+    }
+
+    private void notifySeller(SellerWithdraw withdraw, String title, String detail, String type, String level) {
+        if (withdraw == null || withdraw.getSeller() == null) return;
+        Seller seller = withdraw.getSeller();
+        Long userId = seller.getUser() != null && seller.getUser().getId() > 0 ? seller.getUser().getId() : null;
+        notificationService.seller(
+                seller.getId(),
+                userId,
+                seller.getEmail(),
+                title,
+                detail,
+                type,
+                level,
+                "/seller/withdrawals",
+                "WITHDRAW",
+                withdraw.getId()
+        );
+    }
+
+    private String sellerName(Seller seller) {
+        if (seller == null) return "Seller";
+        if (seller.getShopName() != null && !seller.getShopName().trim().isEmpty()) return seller.getShopName().trim();
+        if (seller.getName() != null && !seller.getName().trim().isEmpty()) return seller.getName().trim();
+        return "Seller";
     }
 }
